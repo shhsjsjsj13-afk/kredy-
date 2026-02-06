@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURITY ACCESS | KREDY DZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #050505; color: #e5e7eb; overflow: hidden; }
+        .gold-text { background: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass { background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(170, 119, 28, 0.2); border-radius: 30px; }
+        .btn-gold { background: linear-gradient(135deg, #BF953F, #AA771C); color: #000; font-weight: 900; }
+        .error-glow { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.5)); }
+        .pay-badge { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: bold; color: #888; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="lockScreen" class="w-full max-w-sm p-6">
+        <div class="glass p-10 text-center shadow-2xl relative">
+            
+            <div class="mb-6 error-glow">
+                <svg width="70" height="70" viewBox="0 0 24 24" fill="none" class="mx-auto" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#EF4444" stroke-width="1.5"/>
+                    <path d="M12 8V13" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 16H12.01" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <h1 class="text-xl font-black text-red-500 mb-2 uppercase tracking-tighter italic">Access Restricted</h1>
+            <p class="text-[10px] text-gray-500 mb-6 uppercase tracking-widest">يرجى إدخال رمز التفعيل للمتابعة</p>
+
+            <div class="bg-black/40 p-3 rounded-2xl mb-5 border border-white/5">
+                <p class="text-[9px] text-gray-600 uppercase mb-1 tracking-widest font-bold">Device Signature ID</p>
+                <div id="deviceIdBox" class="font-mono text-lg text-[#BF953F] font-bold">------</div>
+            </div>
+
+            <input type="password" id="entryCode" class="w-full p-4 bg-white/5 border border-white/10 rounded-2xl mb-4 text-center text-xl text-white outline-none focus:border-red-500/50 transition-all" placeholder="Enter Access Code">
+            
+            <button onclick="validate()" class="btn-gold w-full py-4 rounded-2xl text-sm mb-6 shadow-lg uppercase tracking-widest">Unlock System</button>
+
+            <div class="space-y-4">
+                <a href="https://wa.me/213561860728?text=أريد%20شراء%20مفتاح%20التفعيل%20لجهازي" 
+                   class="flex items-center justify-center gap-3 text-[#BF953F] hover:text-white transition-colors group">
+                    <span class="text-xs font-bold border-b border-[#BF953F]/30 pb-1">🛒 شراء رمز التفعيل (1400 دج)</span>
+                </a>
+
+                <div class="flex flex-wrap justify-center gap-2 mt-4 pt-4 border-t border-white/5">
+                    <span class="pay-badge italic">CCP</span>
+                    <span class="pay-badge italic">BARIDIMOB</span>
+                    <span class="pay-badge italic text-green-600">USDT</span>
+                </div>
+            </div>
+            
+            <button onclick="trial()" class="mt-6 text-[9px] text-gray-700 uppercase hover:text-gray-400">Start 60m Demo Session</button>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden w-full max-w-5xl p-6">
+        <div class="glass p-8 text-center">
+            <h1 class="gold-text text-3xl font-black italic mb-4">SYSTEM ACTIVATED</h1>
+            <p class="text-gray-400">مرحباً بك في لوحة تحكم KREDY DZ ULTRA</p>
+            <button onclick="location.reload()" class="mt-8 text-red-500 text-xs font-bold uppercase">إغلاق الجلسة</button>
+        </div>
+    </div>
+
+    <script>
+        // توليد معرف الجهاز
+        let deviceId = localStorage.getItem('ultra_dev_id') || (Math.floor(Math.random() * 899999) + 100000);
+        localStorage.setItem('ultra_dev_id', deviceId);
+        document.getElementById('deviceIdBox').innerText = deviceId;
+
+        // التحقق من الكود (المعادلة السرية)
+        function validate() {
+            const code = document.getElementById('entryCode').value;
+            const secretKey = (parseInt(deviceId) * 3) + 1234;
+            
+            if(code == secretKey) {
+                localStorage.setItem('ultra_auth', 'true');
+                showDashboard();
+            } else {
+                alert("رمز التفعيل غير مطابق لهذا الجهاز. يرجى التواصل مع الدعم.");
+            }
+        }
+
+        // نظام التجريب
+        function trial() {
+            if(localStorage.getItem('trial_used')) return alert("انتهت صلاحية التجريب المجاني لهذا الجهاز.");
+            localStorage.setItem('trial_used', 'true');
+            localStorage.setItem('trial_end', new Date().getTime() + 3600000);
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById('lockScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+        }
+
+        // الحفاظ على حالة الدخول
+        window.onload = () => {
+            const isAuth = localStorage.getItem('ultra_auth') === 'true';
+            const isTrialActive = localStorage.getItem('trial_end') > new Date().getTime();
+            if(isAuth || isTrialActive) showDashboard();
+        }
+    </script>
+</body>
+</html>
